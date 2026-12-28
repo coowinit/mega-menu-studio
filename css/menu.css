@@ -1,0 +1,543 @@
+/* Mega Menu Studio | 仅网站导航
+   --menu-* 是对外参数。--mm-* 解析当前设备的实际值，便于多实例分别配置。
+   只在独立演示页移除 body 外边距。嵌入宿主网站时只复制 header。 */
+body.mm-page {
+  margin: 0;
+}
+[data-mm-root] {
+  --menu-slide-ms: 240;
+  --mm-text: var(--menu-ink, #212121);
+  --mm-surface: var(--menu-bg, #fff);
+  --mm-active: var(--menu-accent, #26c6da);
+  --mm-hover: var(--menu-hover, var(--mm-active));
+  --mm-primary: var(--menu-size, 15px);
+  --mm-secondary: var(--menu-small, 14px);
+  --mm-logo: var(--menu-logo-width, 160px);
+  --mm-muted: var(--menu-muted, #818181);
+  --mm-title: var(--menu-heading, var(--mm-text));
+  --mm-detail: var(--menu-description, var(--mm-muted));
+  --mm-edge: var(--menu-gutter, 12px);
+  --mm-bar: var(--menu-height, 90px);
+  --mm-guide: var(--menu-guide, #deedef);
+  position: relative;
+  z-index: 100;
+  background: var(--mm-surface);
+  color: var(--mm-text);
+  font: 400 var(--mm-primary)/1.4 var(--menu-font, Arial, 'Microsoft YaHei', sans-serif);
+  box-shadow: 0 5px 19px #172d4110;
+}
+[data-mm-root],
+[data-mm-root] * {
+  box-sizing: border-box;
+}
+[data-mm-root] :where(ul, li, figure, article, section, h3, p, nav, button, a, img) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  list-style: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+[data-mm-root] [hidden] {
+  display: none !important;
+}
+[data-mm-root] button {
+  background: none;
+  cursor: pointer;
+}
+[data-mm-root] :focus-visible {
+  outline: 2px solid var(--mm-active);
+  outline-offset: -2px;
+}
+[data-mm-root] a {
+  display: block;
+  overflow-wrap: anywhere;
+  transition: color 0.16s ease;
+}
+[data-mm-root] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+[data-mm-root] .mm-shell {
+  position: relative;
+  margin-inline: auto;
+  padding-inline: var(--mm-edge);
+  width: 100%;
+}
+[data-mm-root] .mm-brand img {
+  width: var(--mm-logo);
+  max-height: calc(var(--mm-bar) - 8px);
+  object-fit: contain;
+}
+[data-mm-root] .mm-nav > ul > li > a,
+[data-mm-root] h3 {
+  font-size: var(--mm-primary);
+  text-transform: uppercase;
+}
+[data-mm-root] .mm-nav li {
+  min-width: 0;
+}
+[data-mm-root] .mm-nav li li > a {
+  font-size: var(--mm-secondary);
+  font-style: italic;
+}
+[data-mm-root] :is(.mm-toggle, .mm-expand, .mm-reveal) {
+  display: none;
+}
+
+/* 分栏直接采用 Grid。每个 stack 可包含不同数量的文章，换序不影响列宽。 */
+[data-mm-root] .mm-panel {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+  grid-template-columns: repeat(var(--mm-count, 1), minmax(0, 1fr));
+}
+[data-mm-root] .mm-stack {
+  min-width: 0;
+  display: grid;
+  gap: 23px;
+}
+[data-mm-root] .mm-card {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  align-content: start;
+}
+[data-mm-root] .mm-inline {
+  grid-template-columns: minmax(60px, 28%) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+[data-mm-root] .mm-copy {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+[data-mm-root] h3 {
+  font-weight: 600;
+  color: var(--mm-title);
+  line-height: 1.32;
+  position: relative;
+}
+[data-mm-root] .mm-summary {
+  color: var(--mm-detail);
+  font-size: var(--mm-secondary);
+  font-style: italic;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+[data-mm-root] .mm-media {
+  overflow: hidden;
+  background: #f4f5f6;
+  border-radius: 3px;
+  position: relative;
+}
+[data-mm-root] .mm-media img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+[data-mm-root] .mm-inline img {
+  aspect-ratio: 1;
+}
+[data-mm-root] img.mm-image-wide {
+  aspect-ratio: 16/8;
+}
+[data-mm-root] img.mm-image-portrait {
+  aspect-ratio: 2/3;
+}
+[data-mm-root] img.mm-fit-contain {
+  object-fit: contain;
+}
+[data-mm-root] img.mm-fit-native {
+  aspect-ratio: auto;
+  height: auto;
+}
+[data-mm-root] .mm-media a:hover img {
+  transform: scale(1.035);
+}
+[data-mm-root] .mm-links {
+  color: var(--mm-muted);
+}
+[data-mm-root] .mm-links li > a {
+  padding-block: 5px;
+}
+[data-mm-root] .mm-links ul,
+[data-mm-root] .mm-extra {
+  margin-inline-start: 6px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--mm-guide);
+}
+[data-mm-root] .mm-card a:hover {
+  color: var(--mm-hover);
+}
+/* 桌面。网格面板以整个 shell 为定位基准，普通弹层相对于所属 li 定位。 */
+
+[data-mm-root]:where([data-mm-mode='wide']) .mm-shell {
+  --wrap: 1140px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  max-width: var(--menu-width, var(--wrap));
+  min-height: var(--mm-bar);
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li {
+  max-width: 100%;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li > a {
+  padding-inline: var(--menu-spacing, 20px);
+  height: var(--mm-bar);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li:last-child > a {
+  padding-inline-end: 0;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > .mm-current > a {
+  color: var(--mm-active);
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li:is(:hover, .mm-open) > a {
+  color: var(--mm-hover);
+}
+[data-mm-root]:where([data-mm-mode='wide']) li.mm-parent:not(.mm-wide) {
+  position: relative;
+}
+[data-mm-root]:where([data-mm-mode='wide']) li.mm-parent:not(.mm-panel li) > a:after {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 6px;
+  background: var(--menu-caret, #c1c1c1);
+  clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 40%, 50% 100%, 0 40%);
+  transition: transform 0.15s;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > .mm-open > a:after {
+  transform: rotate(180deg);
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li > .mm-panel,
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li.mm-parent:not(.mm-panel li) > ul {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--mm-text);
+  background: var(--menu-panel, #fff);
+  box-shadow: 0 14px 32px #1c324626;
+  border-top: 3px solid var(--menu-rule, var(--mm-active));
+  border-radius: 0 0 5px 5px;
+  transition:
+    opacity 0.17s ease,
+    visibility 0.17s;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li.mm-open:not(.mm-panel li) > :is(ul, .mm-panel) {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.17s;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li > .mm-panel {
+  inset-inline: var(--mm-edge);
+  margin-inline: auto;
+  width: min(var(--menu-mega-width, 100%), calc(100% - 2 * var(--mm-edge)));
+  padding: 36px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-cols-2 {
+  --mm-count: 2;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-cols-3 {
+  --mm-count: 3;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-cols-4 {
+  --mm-count: 4;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-cols-5 {
+  --mm-count: 5;
+}
+[data-mm-root]:where([data-mm-mode='wide']) li.mm-parent:not(.mm-panel li) > ul {
+  width: var(--menu-dropdown-width, 250px);
+  left: var(--mm-offset, 0px);
+  padding-block: 20px;
+}
+/* 通过实际左右边距纠偏，避免变换前的隐藏弹层仍然撑宽文档。 */
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav > ul > li.mm-end.mm-parent > ul {
+  left: auto;
+  right: calc(0px - var(--mm-offset, 0px));
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li.mm-parent:not(.mm-panel li) > ul {
+  left: 100%;
+  top: -20px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li.mm-parent.mm-flip:not(.mm-panel li) > ul {
+  right: 100%;
+  left: auto;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li:not(.mm-panel li) > a {
+  padding: 9px 28px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li.mm-parent:not(.mm-panel li) > a:after {
+  float: right;
+  margin-top: 6px;
+  transform: rotate(-90deg);
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li > a:hover {
+  color: var(--mm-hover);
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li > a:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: 0;
+  block-size: 2px;
+  background: var(--menu-dash, #a1a1a1);
+  transition:
+    inline-size 0.16s,
+    margin 0.16s;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-nav li li > a:hover:before {
+  inline-size: 9px;
+  margin-inline-end: 8px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-more {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  color: var(--menu-more, #087680);
+  font-size: 13px;
+  gap: 6px;
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-more:before {
+  content: 'More +';
+}
+[data-mm-root]:where([data-mm-mode='wide']) .mm-more[aria-expanded='true']:before {
+  content: 'More −';
+}
+[data-mm-root]:where([data-mm-mode='wide']).mm-stuck {
+  position: fixed;
+  inset: 0 0 auto;
+  --mm-bar: var(--menu-sticky-height, 70px);
+  animation: mm-dock 0.2s ease;
+}
+@media (min-width: 1400px) {
+  [data-mm-root] .mm-shell {
+    --wrap: 1320px;
+  }
+}
+@keyframes mm-dock {
+  from {
+    opacity: 0.65;
+    transform: translateY(-8px);
+  }
+}
+/* 折叠布局。手机与平板读取 mobile 参数，不会写回桌面端。
+   触摸时仅使用 aria-expanded 判断当前行，消除悬停高亮残留。 */
+
+[data-mm-root]:where([data-mm-mode='compact']) {
+  --mm-bar: var(--menu-mobile-height, 88px);
+  --mm-edge: var(--menu-mobile-gutter, 12px);
+  --mm-text: var(--menu-mobile-ink, var(--menu-ink, #212121));
+  --mm-surface: var(--menu-mobile-bg, var(--menu-bg, #fff));
+  --mm-active: var(--menu-mobile-accent, var(--menu-accent, #26c6da));
+  --mm-hover: var(--menu-mobile-hover, var(--menu-hover, var(--mm-active)));
+  --mm-primary: var(--menu-mobile-size, var(--menu-size, 15px));
+  --mm-secondary: var(--menu-mobile-small, var(--menu-small, 14px));
+  --mm-logo: var(--menu-mobile-logo-width, var(--menu-logo-width, 160px));
+  --mm-muted: var(--menu-mobile-muted, var(--menu-muted, #818181));
+  --mm-title: var(--menu-mobile-heading, var(--menu-heading, var(--mm-text)));
+  --mm-detail: var(--menu-mobile-description, var(--menu-description, var(--mm-muted)));
+  --mm-guide: var(--menu-mobile-guide, var(--menu-guide, #deedef));
+  --mm-inset: var(--menu-mobile-inset, 15px);
+  --mm-space: var(--menu-mobile-spacing, 14px);
+  --mm-subspace: var(--menu-mobile-sub-spacing, 14px);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-shell {
+  max-width: 960px;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-brand {
+  height: var(--mm-bar);
+  display: grid;
+  place-items: center;
+  padding-inline: 44px;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-brand a {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-toggle {
+  position: absolute;
+  inset-inline-end: var(--mm-edge);
+  top: calc(var(--mm-bar) / 2 - 22px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--menu-icon, #111);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-toggle svg {
+  transition: transform 0.2s;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-toggle[aria-expanded='true'] path:first-child,
+[data-mm-root]:where([data-mm-mode='compact']) .mm-toggle[aria-expanded='false'] path:last-child {
+  display: none;
+}
+
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav > ul {
+  padding-bottom: 18px;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav li {
+  position: relative;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav > ul > li > a {
+  padding: var(--mm-space) var(--mm-inset);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav > ul > li > a[aria-expanded='true'] {
+  color: var(--mm-active);
+  background: var(--menu-highlight, #f6f6f6);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav li li:not(.mm-panel li) > a {
+  padding: var(--mm-subspace) var(--mm-inset);
+  padding-inline-start: calc(var(--mm-inset) + 16px);
+  color: var(--menu-sub-ink, var(--mm-text));
+  background: var(--menu-sub-bg, #efefef);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav li li li:not(.mm-panel li) > a {
+  padding-inline-start: calc(var(--mm-inset) + 32px);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav li.mm-parent > a,
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav h3 a.mm-trigger {
+  padding-inline-end: 44px;
+}
+[data-mm-root]:where([data-mm-mode='compact']) :is(.mm-expand, .mm-reveal) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: calc(var(--mm-primary) * 1.4 + 2 * var(--mm-space));
+  color: var(--menu-icon, #111);
+  font-size: 20px;
+  font-weight: 400;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-nav li li > .mm-expand {
+  height: calc(var(--mm-secondary) * 1.4 + 2 * var(--mm-subspace));
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-reveal {
+  height: 40px;
+}
+[data-mm-root]:where([data-mm-mode='compact']) :is(.mm-expand, .mm-reveal):before {
+  content: '+';
+}
+[data-mm-root]:where([data-mm-mode='compact']) :is(.mm-expand, .mm-reveal)[aria-expanded='true']:before {
+  content: '−';
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-panel {
+  padding: 20px clamp(10px, 3.8vw, 30px);
+  background: var(--menu-mobile-panel, transparent);
+}
+[data-mm-root]:where([data-mm-mode='compact']) h3 a.mm-trigger {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-links li > a {
+  padding-block: var(--menu-mobile-list-spacing, 5px);
+}
+[data-mm-root]:where([data-mm-mode='compact']) .mm-links li > a.mm-trigger {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  [data-mm-root]:where([data-mm-mode='compact']) .mm-brand {
+    padding-left: 0;
+    justify-items: start;
+  }
+  [data-mm-root]:where([data-mm-mode='compact']) .mm-panel {
+    --mm-count: 2;
+  }
+  [data-mm-root]:where([data-mm-mode='compact']) .mm-cols-3 {
+    --mm-count: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-mm-root],
+  [data-mm-root] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* 先提供能直接访问的静态列表，再由运行时增强。加载失败或实例销毁时仍可使用所有链接。 */
+[data-mm-root]:not([data-mm-mode]) .mm-nav a {
+  padding: 8px 12px;
+}
+[data-mm-root]:not([data-mm-mode]) .mm-nav :is(ul ul, .mm-panel) {
+  margin-inline-start: 16px;
+}
+[data-mm-root]:not([data-mm-mode]) .mm-media img {
+  max-width: 260px;
+}
+[data-mm-root][data-mm-mode='wide'] .mm-nav > ul > li {
+  flex: none;
+}
+[data-mm-root][data-mm-mode='wide'] .mm-nav > ul > li > a {
+  white-space: nowrap;
+}
+[data-mm-root] .mm-nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+[data-mm-root][data-mm-mode='compact'] .mm-nav > ul > .mm-current > a:not([aria-expanded='true']) {
+  box-shadow: inset 3px 0 var(--mm-active);
+}
+/* 空间检测复用当前主题和字体，测量副本不会持有交互状态。 */
+[data-mm-root][data-mm-probe] {
+  position: absolute !important;
+  inset: 0 0 auto;
+  visibility: hidden !important;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+}
+[data-mm-root][data-mm-probe] .mm-nav > ul {
+  width: max-content;
+}
+[data-mm-root][data-mm-probe] .mm-brand {
+  width: var(--mm-logo);
+}
+/* 固定栏的超高面板需要自己的滚动区域。普通列表仅在空间不足时将后代收进同一滚动区域。 */
+[data-mm-root][data-mm-mode='wide'] .mm-nav > ul > li > .mm-panel,
+[data-mm-root][data-mm-mode='wide'] .mm-nav > ul > li > ul.mm-scroll {
+  max-height: var(--mm-limit, calc(100vh - var(--mm-bar) - 12px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-mm-root][data-mm-mode='wide'] .mm-nav li.mm-parent > ul.mm-scroll li.mm-parent > ul {
+  position: static;
+  width: auto;
+  padding: 4px 0 4px 10px;
+  box-shadow: none;
+  border: 0;
+}
+[data-mm-root][data-mm-mode='wide'] .mm-nav ul.mm-scroll li:not(.mm-open) > ul {
+  display: none;
+}
+[data-mm-root][data-mm-mode='wide'] .mm-nav ul.mm-scroll li.mm-open > ul {
+  display: block;
+}

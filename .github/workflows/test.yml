@@ -1,0 +1,50 @@
+name: Browser regression
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check offline assets and syntax
+        run: |
+          python scripts/check_release.py
+      - name: Install test browser
+        run: |
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps "$BROWSER"
+      - name: Exercise editor and exported site
+        run: |
+          python tests/editor.py
+          python tests/integration.py
+          python tests/responsive.py
+          python tests/smoke.py
+          python tests/release.py
+          python tests/quality.py
+          python tests/stability.py
+      - name: Collect failure screenshots and logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: diagnostics-${{ matrix.browser }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 5

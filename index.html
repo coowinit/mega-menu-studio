@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mega Menu Studio 2.3.2 · 导航编辑器</title>
+    <link rel="stylesheet" href="css/editor.css" />
+  </head>
+  <body>
+    <!-- 工具栏与导航成品分属两个文档。这里的按钮不会进入导出的导航。 -->
+    <header class="top">
+      <div class="brand">
+        <img src="images/mega-menu.svg" alt="Mega Menu" />
+        <span class="edition">2.3.2</span>
+        <span id="saved" role="status">读取草稿…</span>
+      </div>
+      <div class="devices segment" aria-label="预览设备">
+        <button id="wide" title="桌面" aria-label="桌面">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h18v13H3z M8 21h8m-4-4v4" />
+          </svg>
+          <span>桌面</span>
+        </button>
+        <button id="tablet" title="平板" aria-label="平板">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 2.5h14v19H5z M11 18.5h2" />
+          </svg>
+          <span>平板</span>
+        </button>
+        <button id="small" title="手机" aria-label="手机">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7z M11 19h2" /></svg>
+          <span>手机</span>
+        </button>
+      </div>
+      <nav class="global">
+        <button id="previous" class="icon" title="撤销" aria-label="撤销">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2" />
+          </svg>
+          <span>撤销</span>
+        </button>
+        <button id="next" class="icon" title="重做" aria-label="重做">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 4l6 6-6 6m5-6H10a7 7 0 0 0-7 7v2" />
+          </svg>
+          <span>重做</span>
+        </button>
+        <i></i>
+        <button id="sourceBtn" aria-expanded="false" aria-controls="drawer" title="代码" aria-label="代码">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" />
+          </svg>
+          <span>代码</span>
+        </button>
+        <details id="imports">
+          <summary>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6" />
+            </svg>
+            <span>导入</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <div>
+            <button id="load">导入 HTML / ZIP / JSON</button>
+            <button id="undo" hidden>撤销上次导入</button>
+          </div>
+        </details>
+        <input id="sourceFile" hidden type="file" accept=".html,.htm,.json,.zip" />
+        <details id="fileActions">
+          <summary class="primary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6" />
+            </svg>
+            <span>导出</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <div>
+            <button id="checkSite">导出前检查</button>
+            <button id="zipSite">导出导航 ZIP</button>
+            <button id="export">导出导航 HTML</button>
+            <button id="backup">备份 JSON 草稿</button>
+            <button id="portable">另存编辑器</button>
+          </div>
+        </details>
+        <details id="more">
+          <summary title="更多操作" aria-label="更多操作">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1" /></svg>
+          </summary>
+          <div>
+            <button id="emergency">紧急备份当前草稿</button>
+            <button id="legacyDraft" hidden>下载旧首页草稿</button>
+            <button id="rawDraft" hidden>下载异常草稿原始数据</button>
+            <button id="preview">完整预览 ↗</button>
+            <button id="helpBtn">操作说明</button>
+            <button id="cancelMove" hidden>撤销上次结构修改</button>
+            <button id="restorePrevious">恢复上一份有效草稿</button>
+            <button id="restoreAll" hidden>撤销整套重置</button>
+            <button id="resetAll" class="danger">恢复整套默认</button>
+          </div>
+        </details>
+      </nav>
+    </header>
+    <aside id="draftConflict" role="alert" hidden>
+      自动保存已暂停。请备份当前修改，再加载最新草稿。
+      <button id="draftBackup">备份本窗口</button>
+      <button id="draftReload">重新加载</button>
+    </aside>
+    <main>
+      <aside>
+        <div class="tabs">
+          <button id="menus" aria-controls="tree" title="菜单管理" aria-label="菜单管理">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" />
+            </svg>
+            <span>菜单管理</span>
+          </button>
+          <button id="styles" aria-controls="appearance" title="样式设置" aria-label="样式设置">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10M6 4h4v4H6zM14 10h4v4h-4zM8 16h4v4H8z" />
+            </svg>
+            <span>样式设置</span>
+          </button>
+        </div>
+        <div id="tree">
+          <div class="listTitle">
+            一级菜单
+            <span id="count"></span>
+            <button id="collapse" class="icon" title="全部折叠" aria-label="全部折叠">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+              </svg>
+              <span>全部折叠</span>
+            </button>
+          </div>
+          <div id="list"></div>
+          <div class="treeFoot">
+            <button id="new" class="primary" title="添加一级菜单" aria-label="添加一级菜单">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+              <span>添加一级菜单</span>
+            </button>
+            <button id="organize" class="outline" title="跨栏目整理" aria-label="跨栏目整理">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h14l-3-3m3 3-3 3m7 9H7l3 3m-3-3 3-3" />
+              </svg>
+              <span>跨栏目整理</span>
+            </button>
+          </div>
+        </div>
+        <div id="inspector" hidden>
+          <div class="subhead">
+            <button id="backTree" title="返回菜单管理" aria-label="返回菜单管理">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7m-7-7h16" /></svg>
+              <span>返回菜单管理</span>
+            </button>
+            <span id="level"></span>
+          </div>
+          <div class="pad">
+            <h2 id="propTitle">编辑菜单</h2>
+            <div id="rootProps">
+              <button class="outline" id="layout"></button>
+              <label id="panelLabel">
+                <input id="panel" type="checkbox" role="switch" />
+                显示下拉面板
+              </label>
+            </div>
+            <div id="edit">
+              <label>
+                当前元素
+                <select id="field"></select>
+              </label>
+              <div id="photo" hidden><img id="thumb" alt="图片预览" /></div>
+              <label id="textRow">
+                显示文字
+                <textarea id="text" rows="2"></textarea>
+              </label>
+              <label id="linkRow">
+                跳转链接
+                <input id="url" placeholder="https:// 或相对路径" />
+              </label>
+              <label class="mm-check" id="targetRow"><input type="checkbox" id="newTab" />在新窗口打开此链接</label>
+              <div id="cardProps"></div>
+              <button id="pick" class="outline">选择本地图片</button>
+              <input
+                type="file"
+                hidden
+                id="upload"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+              />
+              <label id="picRow">
+                图片地址
+                <input id="picture" placeholder="输入相对路径或 https:// 地址" />
+              </label>
+              <label id="fitRow">
+                图片适配
+                <select id="fitMode">
+                  <option value="">等比铺满</option>
+                  <option value="mm-fit-contain">完整显示</option>
+                  <option value="mm-fit-native">原始比例</option>
+                </select>
+              </label>
+              <label id="altRow">
+                图片说明（alt）
+                <input id="alt" />
+              </label>
+            </div>
+            <div class="structure">
+              <button id="child" class="outline">＋ 新增下级</button>
+              <button id="sibling" class="outline">＋ 新增同级</button>
+              <span id="structureTip"></span>
+            </div>
+            <button id="duplicate">复制此菜单及下级</button>
+            <button id="reset">重置本模块</button>
+            <button id="delete" class="danger">删除一级菜单</button>
+            <button id="remove" class="danger">删除此项</button>
+          </div>
+        </div>
+        <div id="appearance" hidden>
+          <!-- 左侧选择的设备与顶部画布联动，平板使用与手机相同的折叠布局。 -->
+          <div id="styleDevice" class="segment" role="group" aria-label="样式适用设备">
+            <button id="deskStyle">桌面端</button>
+            <button id="phoneStyle">手机 / 平板</button>
+          </div>
+          <div id="styleTabs">
+            <button data-group="0">导航尺寸</button>
+            <button data-group="1">Logo</button>
+            <button data-group="2">配色设置</button>
+            <button data-group="3">下拉面板</button>
+            <button id="deviceReset">恢复本端样式</button>
+            <button id="styleReset" title="恢复默认 Logo 和全部外观参数，保留菜单内容">
+              ↺ 恢复两端默认样式
+            </button>
+          </div>
+          <div id="palettes" hidden>
+            <label id="schemeScope">
+              <input type="checkbox" id="bothSchemes" />
+              下一次选色板时同时应用到两端
+            </label>
+            <div id="swatches"></div>
+            <div role="status" id="contrast"></div>
+            <button id="syncColors">同步配色到另一端</button>
+            <button id="onlyColors">恢复本端默认配色</button>
+          </div>
+          <div id="styleFields"></div>
+          <div id="brandFields" hidden>
+            <img id="logoThumb" alt="Logo 预览" />
+            <button id="logoPick" class="outline">上传 Logo</button>
+            <input hidden id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+            <label>
+              图片地址
+              <input id="brandSrc" placeholder="images/mega-menu.svg" />
+            </label>
+            <label>
+              点击链接
+              <input id="brandLink" />
+            </label>
+            <label>
+              图片说明
+              <input id="brandAlt" />
+            </label>
+            <label class="mm-check"><input id="logoBlank" type="checkbox" />在新窗口打开 Logo 链接</label>
+            <button id="logoSave" class="outline">下载 Logo</button>
+            <button id="logoReset">恢复原 Logo</button>
+          </div>
+          <div id="styleNote" role="status"></div>
+        </div>
+      </aside>
+      <section id="workspace">
+        <div class="viewBar">
+          <div class="path">
+            <b id="title"></b>
+            <span id="layoutName"></span>
+          </div>
+          <div class="segment mode">
+            <button id="editMode" title="编辑" aria-label="编辑">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m4 16 13-13 4 4-13 13-5 1z M14 6l4 4" />
+              </svg>
+              <span>编辑</span>
+            </button>
+            <button id="viewMode" title="预览" aria-label="预览">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M1.5 12Q12 -4 22.5 12Q12 28 1.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
+              </svg>
+              <span>预览</span>
+            </button>
+          </div>
+          <label class="scale">
+            <span id="size"></span>
+            <select id="zoom" aria-label="预览缩放">
+              <option value="0">适应窗口</option>
+              <option>50%</option>
+              <option>75%</option>
+              <option>100%</option>
+              <option>125%</option>
+            </select>
+          </label>
+          <button id="openFull" class="icon" title="完整预览" aria-label="完整预览">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 3h7v7m-11 4L21 3M10 5H4v15h15v-6" />
+            </svg>
+            <span>完整预览</span>
+          </button>
+        </div>
+        <div id="canvas">
+          <div id="activeArea">
+            <div id="stage"><iframe title="导航菜单交互预览"></iframe></div>
+          </div>
+          <div id="empty" hidden>还没有一级菜单。点击「添加一级菜单」开始。</div>
+        </div>
+        <div id="msg" role="status"></div>
+        <div id="drawer" hidden>
+          <div id="resizer" title="上下拖动调整高度"></div>
+          <div class="codehead">
+            <div id="codeTabs">
+              <button data-view="part">当前模块 HTML</button>
+              <button data-view="all">完整导航 HTML</button>
+              <button data-view="css">样式 CSS</button>
+            </div>
+            <span id="status" role="status"></span>
+            <button id="copy" title="复制" aria-label="复制">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 9h12v12H9zM15 5V3H3v12h2" />
+              </svg>
+              <span>复制</span>
+            </button>
+            <button id="fragment" title="下载" aria-label="下载">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6" />
+              </svg>
+              <span>下载</span>
+            </button>
+            <button id="maximize" class="icon" title="放大面板" aria-label="放大面板">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9V3h6m6 0h6v6M3 15v6h6m12-6v6h-6" />
+              </svg>
+              <span>放大面板</span>
+            </button>
+            <button id="hideCode" class="icon" title="关闭代码" aria-label="关闭代码">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+              <span>关闭代码</span>
+            </button>
+          </div>
+          <textarea id="code" readonly spellcheck="false" aria-label="只读代码"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <div id="actions" hidden></div>
+    <!-- 说明按需打开，避免长提示占用预览高度。 -->
+    <dialog id="review" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle">导出前检查</h2>
+      <p id="reviewStatus"></p>
+      <div id="reviewBody"></div>
+      <small>仅检查当前输出，不请求外部网址。下载时会另行验证结构和容量。</small>
+      <footer>
+        <button id="reviewClose">返回编辑</button>
+        <button id="reviewHTML">导出 HTML</button>
+        <button id="reviewZip" class="primary">导出 ZIP</button>
+      </footer>
+    </dialog>
+    <dialog id="help" aria-labelledby="helpTitle">
+      <form method="dialog">
+        <div class="bar">
+          <h2 id="helpTitle">操作说明</h2>
+          <button>关闭</button>
+        </div>
+        <p id="where">
+          桌面编辑时，点击文字或图片修改内容。拖动 ⠿
+          调整顺序，拖到左侧其他栏目可跨栏移动，也可以打开「跨栏目整理」并排操作。
+        </p>
+        <p>手机和平板预览时，点击整行展开或收起下级，单链接在新标签页打开。编辑标题请在左侧选择对应菜单。</p>
+        <p id="tip">
+          代码面板按当前选项复制或下载。选择「当前模块 HTML」只取选中栏目。顶部导出导航时包含全部栏目。
+        </p>
+        <p>顶部撤销按修改顺序回退。「撤销上次结构修改」会回到该操作之前，同时还原之后改过的文字与样式。</p>
+      </form>
+    </dialog>
+    <dialog id="board" aria-labelledby="boardTitle">
+      <div class="bar">
+        <h2 id="boardTitle">跨栏目整理</h2>
+        <div class="tools">
+          <button class="outline" id="backStep">撤销上一步</button>
+          <button id="finish" class="copy">完成</button>
+        </div>
+      </div>
+      <p>
+        拖动 ⠿ 排序，放到栏目标题可移至该栏末尾。拖动链接到另一项的中间可设为下级，放在上下边缘可排在同级。
+      </p>
+      <div id="lanes"></div>
+      <div id="boardFoot">
+        <span id="boardInfo" role="status"></span>
+        <div class="tools">
+          <label>
+            移动到
+            <select id="targetLane"></select>
+          </label>
+          <button class="outline" id="sendLane">移至该栏末尾</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="picker">
+      <form id="create">
+        <div class="bar">
+          <h2 id="pickTitle"></h2>
+          <button type="button" id="close" aria-label="关闭">✕</button>
+        </div>
+        <div id="newFields">
+          <label>
+            一级菜单名称
+            <input id="newName" required placeholder="例如 Products" />
+          </label>
+          <label>
+            跳转链接
+            <input id="newUrl" placeholder="https:// 或相对路径" value="#" />
+          </label>
+        </div>
+        <p id="hint"></p>
+        <div id="options"></div>
+        <div class="bar foot">
+          <small id="choiceNote"></small>
+          <button type="submit" id="commit" class="copy">添加菜单</button>
+        </div>
+      </form>
+    </dialog>
+    <!-- 组件库。前六项是完整栏目，后七项为可单独复用的内容组件。
+     卡片使用 article，分栏面板直接挂到一级 li，不再借用额外列表层。 -->
+    <!-- 01 -->
+    <template class="part">
+      <li><a href="#">Samples</a></li>
+    </template>
+    <!-- 02 -->
+    <template class="part">
+      <li>
+        <a href="#">For Pros</a>
+        <ul>
+          <li><a href="#">Dealers &amp; Distributors</a></li>
+          <li><a href="#">Deck Builders</a></li>
+          <li><a href="#">Architects &amp; Designers</a></li>
+          <li><a href="#">OEM &amp; Private Label</a></li>
+        </ul>
+      </li>
+    </template>
+    <!-- 03 -->
+    <template class="part">
+      <li class="mm-end">
+        <a href="#">Contact Us</a>
+        <ul>
+          <li><a href="#">Request a Quote</a></li>
+          <li><a href="#">Project Consultation</a></li>
+          <li><a href="#">Technical Support</a></li>
+          <li><a href="#">General Inquiries</a></li>
+        </ul>
+      </li>
+    </template>
+    <!-- 04 -->
+    <template class="part">
+      <li class="mm-wide">
+        <a href="#">Composite Decking</a>
+        <section class="mm-panel mm-cols-4">
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <a href="#"><img src="images/01.svg" alt="Capped Composite Decking" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Capped Composite Decking</a></h3>
+                <p class="mm-summary">
+                  Compare protective caps, surface textures and edge profiles for your deck.
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <a href="#"><img src="images/02.svg" alt="Uncapped WPC Decking" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Uncapped WPC Decking</a></h3>
+                <p class="mm-summary">
+                  Explore traditional wood-plastic composite boards and their care requirements.
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <a href="#"><img src="images/03.svg" alt="Modular Deck Tiles" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Modular Deck Tiles</a></h3>
+                <p class="mm-summary">Plan a removable deck for a balcony, rooftop or rental patio.</p>
+              </div>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <a href="#"><img src="images/04.svg" alt="Decking Accessories" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Decking Accessories</a></h3>
+                <p class="mm-summary">
+                  Match clips, starter fasteners and fascia boards to your chosen profile.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </li>
+    </template>
+    <!-- 05 -->
+    <template class="part">
+      <li class="mm-wide">
+        <a href="#">Deck Ideas</a>
+        <section class="mm-panel mm-cols-3">
+          <div class="mm-stack">
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/05.svg" alt="Backyard Decks" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Backyard Decks</a></h3>
+                <p class="mm-summary">Plan dining and seating areas.</p>
+              </div>
+            </article>
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/06.svg" alt="Pool Decks" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Pool Decks</a></h3>
+                <p class="mm-summary">Compare textures for wet areas.</p>
+              </div>
+            </article>
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/07.svg" alt="Balcony Decking" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Balcony Decking</a></h3>
+                <p class="mm-summary">Work around doors and drains.</p>
+              </div>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/08.svg" alt="Rooftop Decks" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Rooftop Decks</a></h3>
+                <p class="mm-summary">Explore removable deck layouts.</p>
+              </div>
+            </article>
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/09.svg" alt="Garden Paths" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Garden Paths</a></h3>
+                <p class="mm-summary">Choose a board direction and border.</p>
+              </div>
+            </article>
+            <article class="mm-card mm-inline">
+              <figure class="mm-media">
+                <a href="#"><img src="images/10.svg" alt="Hotel Terraces" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Hotel Terraces</a></h3>
+                <p class="mm-summary">Plan seating and guest walkways.</p>
+              </div>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <a href="#"><img src="images/11.svg" alt="Deck Color Ideas" class="mm-image-wide" /></a>
+              </figure>
+              <div class="mm-copy">
+                <h3><a href="#">Deck Color Ideas</a></h3>
+                <p class="mm-summary">
+                  Compare teak, walnut and gray boards against your siding and outdoor furniture.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </li>
+    </template>
+    <!-- 06 -->
+    <template class="part">
+      <li class="mm-wide">
+        <a href="#">Resources</a>
+        <section class="mm-panel mm-cols-4">
+          <div class="mm-stack">
+            <article class="mm-card">
+              <h3><a href="#">Choosing Boards</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">What Is WPC Decking?</a></li>
+                <li><a href="#">Composite vs. Wood</a></li>
+                <li><a href="#">Capped vs. Uncapped</a></li>
+                <li><a href="#">Solid vs. Hollow Boards</a></li>
+                <li><a href="#">Grooved vs. Square Edge</a></li>
+              </ul>
+            </article>
+            <article class="mm-card">
+              <h3><a href="#">Colors &amp; Finishes</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">Teak Decking</a></li>
+                <li><a href="#">Walnut Decking</a></li>
+                <li><a href="#">Gray Decking</a></li>
+                <li><a href="#">Wood Grain Textures</a></li>
+                <li><a href="#">Brushed Finishes</a></li>
+              </ul>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <h3><a href="#">Planning &amp; Cost</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">Decking Cost Guide</a></li>
+                <li><a href="#">Deck Board Calculator</a></li>
+                <li><a href="#">Board Sizes &amp; Lengths</a></li>
+                <li><a href="#">Deck Layouts</a></li>
+                <li><a href="#">Material Checklist</a></li>
+              </ul>
+            </article>
+            <article class="mm-card">
+              <h3><a href="#">Installation</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">Joist Spacing</a></li>
+                <li><a href="#">Board Gaps</a></li>
+                <li><a href="#">Hidden Fasteners</a></li>
+                <li><a href="#">Fascia Installation</a></li>
+                <li><a href="#">Deck Stairs</a></li>
+              </ul>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <h3><a href="#">Care &amp; Repair</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">Cleaning a Deck</a></li>
+                <li><a href="#">Removing Stains</a></li>
+                <li><a href="#">Scratch Care</a></li>
+                <li><a href="#">Replacing a Board</a></li>
+                <li><a href="#">Seasonal Maintenance</a></li>
+              </ul>
+            </article>
+            <article class="mm-card">
+              <h3><a href="#">Downloads</a></h3>
+              <ul class="mm-links">
+                <li><a href="#">Product Catalog</a></li>
+                <li><a href="#">Technical Data Sheets</a></li>
+                <li><a href="#">Installation Manual</a></li>
+                <li><a href="#">Care Guide</a></li>
+                <li><a href="#">Warranty Documents</a></li>
+              </ul>
+            </article>
+          </div>
+          <div class="mm-stack">
+            <article class="mm-card">
+              <figure class="mm-media">
+                <img src="images/12.svg" alt="Deck board profiles" class="mm-image-portrait" />
+              </figure>
+            </article>
+          </div>
+        </section>
+      </li>
+    </template>
+    <!-- 07 -->
+    <template class="part">
+      <article class="mm-card">
+        <figure class="mm-media">
+          <a href="#"><img src="images/01.svg" alt="Capped Composite Decking" /></a>
+        </figure>
+        <div class="mm-copy">
+          <h3><a href="#">Capped Composite Decking</a></h3>
+          <p class="mm-summary">Compare protective caps, surface textures and edge profiles for your deck.</p>
+        </div>
+      </article>
+    </template>
+    <!-- 08 -->
+    <template class="part">
+      <article class="mm-card mm-inline">
+        <figure class="mm-media">
+          <a href="#"><img src="images/05.svg" alt="Backyard Decks" /></a>
+        </figure>
+        <div class="mm-copy">
+          <h3><a href="#">Backyard Decks</a></h3>
+          <p class="mm-summary">Plan dining and seating areas.</p>
+        </div>
+      </article>
+    </template>
+    <!-- 09 -->
+    <template class="part">
+      <article class="mm-card">
+        <h3><a href="#">Choosing Boards</a></h3>
+        <ul class="mm-links">
+          <li><a href="#">What Is WPC Decking?</a></li>
+          <li><a href="#">Composite vs. Wood</a></li>
+          <li><a href="#">Capped vs. Uncapped</a></li>
+          <li><a href="#">Solid vs. Hollow Boards</a></li>
+          <li><a href="#">Grooved vs. Square Edge</a></li>
+        </ul>
+      </article>
+    </template>
+    <!-- 10 -->
+    <template class="part">
+      <article class="mm-card">
+        <figure class="mm-media">
+          <img src="images/12.svg" alt="Deck board profiles" class="mm-image-portrait" />
+        </figure>
+      </article>
+    </template>
+    <!-- 11 -->
+    <template class="part">
+      <section class="mm-panel mm-cols-2">
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Deck Boards</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Solid WPC Decking</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Deck Tiles</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Interlocking Deck Tiles</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </template>
+    <!-- 12 -->
+    <template class="part">
+      <section class="mm-panel mm-cols-5">
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Boards</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Hollow Decking</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Finishes</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Wood Grain</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Edges</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Grooved Boards</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Fixings</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Hidden Clips</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Trim</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Fascia Boards</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </template>
+    <!-- 13 -->
+    <template class="part">
+      <section class="mm-panel mm-cols-3">
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Plan</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Measure Your Deck</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Build</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Install Deck Boards</a></li>
+            </ul>
+          </article>
+        </div>
+        <div class="mm-stack">
+          <article class="mm-card">
+            <h3><a href="#">Maintain</a></h3>
+            <ul class="mm-links">
+              <li><a href="#">Clean Your Deck</a></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+    </template>
+    <!-- 空导航骨架。菜单列表由编辑器填入。图标仅由 SVG 路径构成，按钮状态由脚本维护。 -->
+    <template id="frameSource">
+      <header data-mm-root data-sticky="true">
+        <div class="mm-shell">
+          <div class="mm-brand">
+            <a href="#"><img src="images/mega-menu.svg" alt="Mega Menu" /></a>
+          </div>
+          <button type="button" class="mm-toggle" aria-label="Menu" aria-expanded="false">
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M3 6H21 M3 12H17 M3 18H21" />
+              <path d="M5 5L19 19 M19 5L5 19" />
+            </svg>
+          </button>
+          <nav class="mm-nav" aria-label="Main navigation"><ul></ul></nav>
+        </div>
+      </header>
+    </template>
+    <script type="application/json" id="embeddedDraft">
+      null
+    </script>
+    <script src="js/resources.js"></script>
+    <script src="js/assets.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/style-panel.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/brand.js"></script>
+    <script src="js/palette.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/archive.js"></script>
+    <script src="js/importer.js"></script>
+    <script src="js/drag.js"></script>
+    <script src="js/tree.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/preview.js"></script>
+    <script src="js/exporter.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audit.js"></script>
+    <script src="js/structure.js"></script>
+    <script src="js/properties.js"></script>
+    <script src="js/portable.js"></script>
+    <script src="js/project.js"></script>
+    <script src="js/source-panel.js"></script>
+    <script src="js/editor.js"></script>
+  </body>
+</html>

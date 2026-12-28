@@ -1,0 +1,25 @@
+name: Bug report · 问题反馈
+description: Reproduce an editor or exported menu problem · 反馈编辑器或成品问题
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private data. 请先脱敏，安全问题请按 SECURITY.md 私下反馈。
+  - type: input
+    id: environment
+    attributes:
+      label: Version, browser, OS and viewport · 版本、浏览器、系统和窗口尺寸
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · 复现步骤
+      description: Specify editor, HTML or ZIP and how the page was opened. 请注明出现问题的文件和打开方式。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior · 预期和实际表现
+    validations:
+      required: true
